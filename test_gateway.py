@@ -10,8 +10,8 @@ from claude_compatibility import build_claude_to_openai_messages, build_claude_r
 try:
     from gateway_core import _json_complete, normalize_tools
     HAVE_GATEWAY_CORE = True
-except ImportError:  # gateway_core needs fastapi/uvicorn/httpx; guarded below
-    HAVE_GATEWAY_CORE = False
+except Exception:  # gateway_core needs fastapi/uvicorn/httpx, and is 3.12+ (PEP 701
+    HAVE_GATEWAY_CORE = False  # f-strings); if it can't import, skip its pure-logic tests
 
 
 class TestClaudeToOpenAIMessages(unittest.TestCase):

@@ -2,21 +2,26 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [master, main]
   pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      # gateway_core uses PEP 701 nested f-strings -> requires Python 3.12+
       matrix:
-        python: ["3.11", "3.12"]
+        python: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Install gateway deps (so full gateway_core imports work in CI)
+      - name: Install gateway deps (so the full gateway_core imports in CI)
         run: pip install fastapi uvicorn httpx
       - name: Run unit tests
-        run: python -m unittest test_gateway.py -v
+        env:
+          # gateway_core raises at import without a key; a dummy key makes the
+          # pure-logic tests ( _json_complete / normalize_tools ) importable.
+          NVIDIA_API_KEY_1: ci-dummy-key
+        run: python -m unittest test_gateway -v
