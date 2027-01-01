@@ -26,6 +26,7 @@ Built and running in production; used to aggregate heterogeneous model backends
 | `gateway_core.py` | Core FastAPI/uvicorn gateway: key rotation, rate limiter, streaming relay, provider routing, observability (~1700 lines, battle-tested) |
 | `claude_compatibility.py` | OpenAI ↔ Anthropic message/tool-call translation layer (249 lines) |
 | `e2e_tool_loop_test.py` | E2E test: real upstream, 2-round agentic tool loop via the Anthropic surface, asserts `tool_use` → `tool_result` → `end_turn` |
+| `test_gateway.py` | Unit tests for the translation layer + pure gateway logic (stdlib `unittest`, no network) |
 | `model_benchmark_results.json` | Real benchmark matrix across a large model catalog (champion + per-model success/status) — output of capability-testing the gateway against many upstream models |
 
 ## Quick start
@@ -39,6 +40,17 @@ python3 -m uvicorn gateway_core:app --host 0.0.0.0 --port 8085
 curl http://localhost:8085/v1/chat/completions -H "Authorization: Bearer $ANY_KEY" \
   -d '{"model":"<upstream-model>","messages":[{"role":"user","content":"hi"}]}'
 ```
+
+## Tests
+
+```bash
+# offline unit tests (translation layer + pure logic). No network, no keys:
+python3 -m unittest test_gateway -v
+```
+
+Tests covering: Anthropic→OpenAI message/tool-call conversion, tool_result handling,
+response translation (including truncated JSON arguments), and tool-definition normalisation.
+CI (`.github/workflows/ci.yml`) installs the gateway deps and runs the same suite on Python 3.11/3.12.
 
 ## Use case
 
