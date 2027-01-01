@@ -1,5 +1,9 @@
 # LLM Multi-Model Gateway
 
+[![CI](https://github.com/syw1516/llm-gateway-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/syw1516/llm-gateway-portfolio/actions/workflows/ci.yml)
+
+> [![python](https://img.shields.io/badge/python-3.12%2B-blue)](gateway_core.py)  PEP 701 nested f-strings → requires Python 3.12+ (see CI matrix)
+
 Production-grade LLM API gateway: multi-provider routing, multi-key rotation with circuit breaker,
 streaming, OpenAI-compatible + Anthropic-compatible APIs, per-key rate limiting, and observability.
 Built and running in production; used to aggregate heterogeneous model backends
